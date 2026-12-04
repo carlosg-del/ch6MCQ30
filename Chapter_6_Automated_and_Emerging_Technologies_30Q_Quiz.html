@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 6 – Automated and emerging technologies | IGCSE Computer Science</title>
+<style>
+:root{--ink:#172033;--muted:#667085;--line:#d9e0ea;--paper:#f4f6fa;--blue:#2457a7;--blue2:#eaf1ff;--green:#16794b;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Segoe UI",Arial,sans-serif}
+header{background:#172b4d;color:white;padding:28px 20px}header .wrap,main{max-width:900px;margin:auto}
+.kicker{text-transform:uppercase;letter-spacing:.12em;font-size:.76rem;color:#c8d8f5;font-weight:700}
+h1{font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.15;margin:7px 0}
+header p{margin:8px 0 0;color:#dce6f6}
+main{padding:22px 16px 60px}
+.topline{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.progress-wrap{height:8px;background:#e0e6ef;border-radius:20px;overflow:hidden;margin:10px 0 18px}
+#progress{height:100%;width:0;background:var(--blue);transition:width .2s}
+.panel,.question{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin:14px 0;box-shadow:0 2px 8px #17203308}
+.panel h2{font-size:1.05rem;margin:0 0 8px}
+.stats{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:.9rem}
+.stat strong{color:var(--ink)}
+.question{padding:22px}
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px}
+.qnum{font-weight:800;color:var(--blue)}
+.topic{font-size:.78rem;color:#475467;background:#f0f3f8;border-radius:20px;padding:4px 10px}
+.prompt{font-size:1.08rem;font-weight:650;margin:0 0 16px}
+.options{display:grid;gap:9px}
+.option{display:flex;gap:11px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:11px 13px;cursor:pointer;transition:.15s}
+.option:hover{border-color:#8aa8dc;background:#f8faff}
+.option input{margin-top:5px;accent-color:var(--blue);flex:0 0 auto}
+.option.selected{border-color:var(--blue);background:var(--blue2)}
+.option.correct{border-color:#42a879;background:#edfaf3}
+.option.incorrect{border-color:#e58b83;background:#fff1f0}
+.feedback{display:none;margin-top:14px;padding:12px 14px;border-radius:9px;font-size:.94rem}
+.feedback.show{display:block}.feedback.good{background:#edfaf3;color:#135c3a}.feedback.bad{background:#fff1f0;color:#8e2018}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+button{border:0;border-radius:9px;padding:11px 17px;font-weight:700;font-size:.95rem;cursor:pointer}
+.primary{background:var(--blue);color:white}.secondary{background:#e9edf4;color:#24324a}.primary:disabled{opacity:.45;cursor:not-allowed}
+#results{display:none}.result-score{font-size:2.2rem;font-weight:800;color:var(--blue)}
+.review-item{border-top:1px solid var(--line);padding:12px 0}.review-item strong{display:block}
+.small{color:var(--muted);font-size:.88rem}
+@media print{body{background:white}header{background:white;color:black;padding:10px 0}header p,.kicker{color:#333}.controls,.progress-wrap,.topline button{display:none!important}.panel,.question{box-shadow:none;break-inside:avoid}.feedback{display:block!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="kicker">Cambridge IGCSE Computer Science · Chapter quiz</div><h1>Chapter 6: Automated and emerging technologies</h1><p>30 exam-style multiple-choice questions · based on the Chapter 6 content and exam-style question themes</p></div></header>
+<main>
+<section class="panel">
+<h2>How to use this quiz</h2>
+<p>Choose the <b>best answer</b> for each question. The distractors are designed around common misunderstandings, so read the wording and units carefully. Submit when you have answered all 30 questions to see your score and explanations.</p>
+<div class="stats"><span class="stat">Questions: <strong>30</strong></span><span class="stat">Suggested time: <strong>30–40 minutes</strong></span><span class="stat">Scoring: <strong>1 mark each</strong></span></div>
+</section>
+<div class="topline"><div><b id="counter">Question 1 of 30</b> <span class="small" id="answered">· 0 answered</span></div><button class="secondary" onclick="window.print()">Print</button></div>
+<div class="progress-wrap"><div id="progress"></div></div>
+<div id="quiz"></div>
+<div class="controls"><button class="secondary" id="prev">Previous</button><button class="primary" id="next">Next question</button><button class="primary" id="submit" style="display:none">Submit quiz</button></div>
+<section class="panel" id="results">
+<h2>Quiz results</h2><div class="result-score" id="score"></div><p id="comment"></p>
+<div class="controls"><button class="primary" onclick="sendReport()">Submit performance report by email</button><button class="secondary" onclick="restart()">Try again</button><button class="secondary" onclick="window.print()">Print results</button></div><p class="small">The email will open in Gmail with your score and answer-by-answer report ready to send.</p>
+<h2>Answer review</h2><div id="review"></div>
+</section>
+</main>
+<script>
+const questions = [{"topic": "Automated systems", "q": "Which description best defines an automated system?", "opts": ["A combination of hardware and software programmed to carry out tasks automatically", "A computer that can only carry out tasks when a human gives it each individual instruction", "A collection of sensors that records data but cannot cause any output", "A robot that must always move around without being connected to a computer"], "a": 0, "why": "An automated system combines hardware and software and is programmed to operate automatically, although it may still be monitored by people."}, {"topic": "Sensors, processors and actuators", "q": "Which sequence correctly describes the operation of a typical automated control system?", "opts": ["Microprocessor takes a reading → actuator converts it to digital data → sensor moves a motor", "Sensor takes a reading → microprocessor processes the data → actuator produces an output", "Sensor produces an output → actuator checks the data → microprocessor stores the reading", "Actuator takes a reading → sensor processes it → microprocessor displays a result"], "a": 1, "why": "Sensors provide input, the microprocessor processes it according to its program, and actuators carry out the required output action."}, {"topic": "Sensors, processors and actuators", "q": "An analogue temperature sensor is connected to a microprocessor. What must happen before the microprocessor can process the sensor reading?", "opts": ["The sensor must store the reading permanently in ROM even when the information provided does not support that conclusion", "The reading must be converted from digital to analogue using a DAC", "The reading must be converted from analogue to digital using an ADC", "The actuator must convert the reading into a movement"], "a": 2, "why": "An analogue-to-digital converter (ADC) converts the sensor's analogue signal into digital data that the microprocessor can process."}, {"topic": "Control systems", "q": "A greenhouse system measures soil moisture and automatically switches on a water pump when the soil is too dry. What is the role of the pump?", "opts": ["It is the sensor that measures the soil moisture", "It is the microprocessor that compares readings with the target", "It is the ADC that converts the moisture reading into binary", "It is the actuator that carries out the required action"], "a": 3, "why": "The pump is an actuator: it performs the physical action requested by the control system."}, {"topic": "Control systems", "q": "A microprocessor controls the temperature of a room using a temperature sensor and a heater. What happens when the measured temperature is below the required value?", "opts": ["The microprocessor can send a signal to the heater actuator to switch it on; it uses programmed processing to determine an appropriate response", "The heater sends an analogue reading to the sensor and waits for an instruction", "The ADC switches off the heater because the reading is below the target", "The sensor changes the target temperature without sending data to the processor"], "a": 0, "why": "The microprocessor compares the measured temperature with the target and activates the heater when heating is needed."}, {"topic": "Feedback", "q": "What is the purpose of feedback in an automated control system?", "opts": ["To store every sensor reading permanently, even when it is no longer needed", "To provide information about the current output or condition so the system can adjust its actions", "To prevent sensors from sending data to the microprocessor", "To ensure the actuator always remains switched on even when the information provided does not support that conclusion"], "a": 1, "why": "Feedback allows the system to compare the actual condition with the required condition and make adjustments."}, {"topic": "Automated systems", "q": "Which is a likely advantage of using an automated system in a manufacturing process?", "opts": ["It removes the need for any maintenance or supervision", "It guarantees that every product will be perfect under all conditions", "It can produce consistent results and reduce errors caused by human variation", "It means the company will never need trained staff even when the information provided does not support that conclusion"], "a": 2, "why": "Automation can improve consistency, productivity and accuracy, but maintenance and human oversight may still be required."}, {"topic": "Automated systems", "q": "A factory introduces an automated production line. Which is a realistic disadvantage for the company?", "opts": ["The system must stop whenever a human worker enters the building", "The system is unable to operate for long periods without becoming tired", "The system cannot repeat the same task accurately even when the information provided does not support that conclusion", "The system may have high installation costs and require specialist maintenance"], "a": 3, "why": "Automated systems can be expensive to install and maintain and may require specialist staff to repair them."}, {"topic": "Automated systems", "q": "Why might a nuclear power station use a distributed control system (DCS)?", "opts": ["It can monitor and control a complex process using data from sensors and programmed responses; it uses programmed processing to determine an appropriate response", "It is used only to record readings after the process has stopped", "It allows each sensor to make independent decisions without any central processing", "It replaces all safety systems and removes the need for human monitoring"], "a": 0, "why": "A DCS is a powerful computer system programmed to monitor and control a complex process without continuous human interaction."}, {"topic": "Automated systems", "q": "In an automated traffic-light system, what might an inductive loop sensor embedded in the road detect?", "opts": ["The colour of the traffic light currently being displayed", "The presence of a vehicle waiting at a junction", "The temperature of the traffic-light bulbs", "The speed of the microprocessor controlling the junction"], "a": 1, "why": "Road sensors can detect vehicles waiting at a junction and send this information to the control system."}, {"topic": "Automated systems", "q": "An adaptive cruise control system is designed to keep a safe distance behind the vehicle in front. Which input is most important to this function?", "opts": ["The colour of the road markings detected by a printer", "The temperature of the engine coolant alone even when the information provided does not support that conclusion", "Data from sensors measuring the distance to the vehicle ahead", "The driver's preferred radio station stored in memory"], "a": 2, "why": "Adaptive cruise control uses sensors to detect the distance to the vehicle ahead; the processor can then adjust speed using actuators."}, {"topic": "Automated systems", "q": "A robot mower uses sensors to detect the edge of a lawn. What is the most appropriate response when the edge is detected?", "opts": ["The microprocessor ignores the reading because boundaries are not input data", "The sensor stores the lawn boundary permanently and switches off the microprocessor", "The actuator converts the sensor signal into a web page even when the information provided does not support that conclusion", "The microprocessor processes the sensor data and signals actuators to change the mower's direction"], "a": 3, "why": "The sensor provides input; the microprocessor determines the response; actuators control the motors or wheels."}, {"topic": "Robotics", "q": "Which statement best describes robotics?", "opts": ["The branch of computer science concerned with the design, construction and operation of robots; it uses programmed processing to determine an appropriate response", "The process of converting analogue data into digital data", "The use of a computer to store and retrieve files", "The study of how websites are located using domain name servers"], "a": 0, "why": "Robotics concerns the design, construction and operation of robots."}, {"topic": "Robotics", "q": "Which set of characteristics is most likely to be expected of a robot?", "opts": ["It must be connected to the internet and controlled by a remote human at all times", "It can sense its environment, process information and carry out physical actions", "It can only perform one movement and cannot use sensor input", "It must look exactly like a human and be able to speak"], "a": 1, "why": "Robots typically interact with their environment through sensors, processing and actuators. They do not need to look human."}, {"topic": "Robotics", "q": "What is meant by an autonomous robot?", "opts": ["A robot that is unable to respond to changes in its surroundings", "A robot that can only operate when a person controls every movement", "A robot that can operate independently without direct human input", "A robot that is permanently fixed in one position and has no sensors"], "a": 2, "why": "Autonomous means able to operate independently without human input."}, {"topic": "Robotics", "q": "A robot arm in a car factory has a spray-painting attachment. What is this attachment called?", "opts": ["A knowledge base", "An inference engine", "A web crawler", "An end-effector"], "a": 3, "why": "An end-effector is an attachment at the end of a robot arm that allows it to carry out a particular task, such as spray painting."}, {"topic": "Robotics", "q": "Which statement correctly distinguishes a dependent robot from an autonomous robot?", "opts": ["A dependent robot relies on human control or input, whereas an autonomous robot can operate independently", "A dependent robot is always mobile, whereas an autonomous robot must be fixed in place", "A dependent robot uses software, whereas an autonomous robot uses hardware only", "A dependent robot uses sensors, whereas an autonomous robot cannot use sensors even when the information provided does not support that conclusion"], "a": 0, "why": "Dependent robots need human input or control; autonomous robots operate independently."}, {"topic": "Robotics", "q": "Which is a likely advantage of using robots for repetitive factory work?", "opts": ["They never require energy, maintenance or replacement parts", "They can carry out repetitive tasks consistently and may work for long periods without fatigue; it uses programmed processing to determine an appropriate response", "They remove every possible risk from the factory environment", "They can make decisions correctly even when their programming is unsuitable"], "a": 1, "why": "Robots can work consistently for long periods and reduce human exposure to repetitive or hazardous tasks, but they still need power and maintenance."}, {"topic": "Robotics", "q": "A warehouse uses autonomous mobile robots to move parcels. Which safety feature is most appropriate when people may walk nearby?", "opts": ["A larger screen that displays the robot's delivery schedule", "A barcode reader that checks the parcel's destination only even when the information provided does not support that conclusion", "Proximity sensors that detect nearby people and allow the robot to stop or change direction", "A faster motor that allows the robot to pass people more quickly"], "a": 2, "why": "Proximity sensors detect nearby objects or people. The processor can then stop or redirect the robot to reduce collision risks."}, {"topic": "Robotics", "q": "A company replaces workers with robots for a production task. Which is a possible disadvantage?", "opts": ["Robots always produce more errors than humans even when the information provided does not support that conclusion", "Robots cannot be programmed to perform tasks in a fixed sequence", "Robots cannot repeat the same movement accurately", "Some workers may lose their jobs or need retraining for different roles"], "a": 3, "why": "Automation can reduce the need for some jobs and create a need for retraining, even though it may improve consistency and productivity."}, {"topic": "Artificial intelligence", "q": "Which description best defines artificial intelligence (AI) in this chapter?", "opts": ["A collection of rules and data that gives a computer system the ability to reason, learn and adapt to external stimuli", "A mechanical arm that carries out a repeated movement even when the information provided does not support that conclusion", "A program that follows a fixed list of instructions and cannot respond to new information", "A device that converts sensor readings into analogue signals"], "a": 0, "why": "The textbook describes AI as rules and data that give a computer system the ability to reason, learn and adapt to external stimuli."}, {"topic": "Artificial intelligence", "q": "Which is an example of an AI application described in the chapter's terminology?", "opts": ["A simple light switch that has no sensor or programmed control", "An expert system that uses stored knowledge and rules to make recommendations; it uses programmed processing to determine an appropriate response", "A passive storage device that holds files without processing them", "A printer that produces a page whenever its button is pressed"], "a": 1, "why": "Expert systems are a form of AI designed to mimic human knowledge and expertise."}, {"topic": "Expert systems", "q": "What is the purpose of the knowledge base in an expert system?", "opts": ["It converts analogue sensor readings into digital values", "It displays the user's question without searching for an answer", "It stores facts about objects and their attributes", "It physically moves a robot arm to carry out a task"], "a": 2, "why": "The knowledge base is a repository of facts, organised as objects and their attributes."}, {"topic": "Expert systems", "q": "What does the inference engine do in an expert system?", "opts": ["It converts the system's recommendations into physical movement", "It stores the user's question as a permanent cookie even when the information provided does not support that conclusion", "It measures the temperature of the computer's processor", "It examines the knowledge base and applies rules to find information relevant to a query"], "a": 3, "why": "The inference engine searches the knowledge base and uses inference rules to draw conclusions relevant to the query."}, {"topic": "Expert systems", "q": "Which statement describes inference rules in an expert system?", "opts": ["They are rules, often expressed using IF statements, used to draw conclusions from information", "They are the facts and attributes stored in the knowledge base", "They are sensors that detect changes in the external environment", "They are instructions used only to move a robot's wheels even when the information provided does not support that conclusion"], "a": 0, "why": "Inference rules are applied by the inference engine to reason from facts and draw conclusions."}, {"topic": "Expert systems", "q": "A user asks an expert system why it recommended a particular treatment. Which component explains the reasoning behind the recommendation?", "opts": ["The ADC", "The explanation system; it uses programmed processing to determine an appropriate response", "The web crawler", "The end-effector"], "a": 1, "why": "The explanation system informs the user of the reasoning behind the expert system's conclusions and recommendations."}, {"topic": "Machine learning", "q": "Which statement best describes machine learning?", "opts": ["A system that stores facts but cannot use them to make decisions even when the information provided does not support that conclusion", "A fixed program that always gives the same output regardless of new data", "A subset of AI in which algorithms are trained and learn from past experiences and examples", "A method of connecting a sensor directly to an actuator without a processor"], "a": 2, "why": "Machine learning uses algorithms that are trained and can learn from previous experiences and examples."}, {"topic": "Machine learning", "q": "A machine-learning system is trained using many labelled examples. What is the purpose of this training?", "opts": ["To ensure the algorithm memorises only the file names and ignores the data", "To replace the need for any testing or evaluation of the system", "To make the computer operate without software or stored data even when the information provided does not support that conclusion", "To allow the algorithm to identify patterns in the examples and use them when processing new data"], "a": 3, "why": "Training exposes the algorithm to examples so it can learn patterns and apply them to new data."}, {"topic": "AI systems", "q": "Why can the decisions made by some machine-learning systems be difficult to explain?", "opts": ["The reasoning may be complex and not easily interpreted, so the system can be treated as a black box; it uses programmed processing to determine an appropriate response", "The system always displays every calculation in a simple sequence", "The system stores all decisions only in a robot's end-effector", "The system does not use data when making decisions"], "a": 0, "why": "Some machine-learning models have complex internal reasoning that is difficult to interpret, often described as a black box."}, {"topic": "Emerging technologies", "q": "A search engine uses a software robot to scan websites and categorise their content. What is this software robot called?", "opts": ["A distributed control system", "A WebCrawler or search bot", "An end-effector", "An inference rule"], "a": 1, "why": "A WebCrawler/search bot roams the internet, scanning websites and categorising them for search purposes."}];
+let order = questions.map((_,i)=>i), current=0, answers={}, submitted=false;
+function shuffleOptions(q){
+  const items=q.opts.map((t,i)=>({text:t,correct:i===q.a}));
+  // A deterministic per-question rotation gives a varied, balanced answer position.
+  const shift=[2, 0, 3, 1, 1, 3, 0, 2, 3, 1, 2, 0, 1, 3, 0, 2, 3, 1, 0, 2, 1, 3, 2, 0, 3, 1, 2, 0, 1, 3][q.index];
+  return items.slice(shift).concat(items.slice(0,shift));
+}
+function render(){
+ const q=questions[order[current]]; q.index=order[current];
+ document.getElementById('counter').textContent=`Question ${current+1} of ${questions.length}`;
+ document.getElementById('answered').textContent=`· ${Object.keys(answers).length} answered`;
+ document.getElementById('progress').style.width=`${(Object.keys(answers).length/questions.length)*100}%`;
+ const opts=shuffleOptions(q);
+ const letters=['A','B','C','D'];
+ document.getElementById('quiz').innerHTML=`<section class="question"><div class="qhead"><span class="qnum">QUESTION ${current+1}</span><span class="topic">${q.topic}</span></div><p class="prompt">${q.q}</p><div class="options">${opts.map((o,i)=>`<label class="option ${answers[order[current]]===o.text?'selected':''}"><input type="radio" name="answer" value="${esc(o.text)}" ${answers[order[current]]===o.text?'checked':''}><span><b>${letters[i]}.</b> ${esc(o.text)}</span></label>`).join('')}</div></section>`;
+ document.querySelectorAll('input[name="answer"]').forEach(el=>el.addEventListener('change',e=>{answers[order[current]]=e.target.value;render()}));
+ document.getElementById('prev').disabled=current===0;
+ document.getElementById('next').style.display=current===questions.length-1?'none':'inline-block';
+ document.getElementById('submit').style.display=current===questions.length-1?'inline-block':'none';
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+document.getElementById('prev').onclick=()=>{if(current>0){current--;render()}};
+document.getElementById('next').onclick=()=>{if(current<questions.length-1){current++;render()}};
+document.getElementById('submit').onclick=()=>{
+ if(Object.keys(answers).length<questions.length){if(!confirm(`You have answered ${Object.keys(answers).length} of ${questions.length}. Submit anyway?`))return;}
+ submitted=true;showResults();
+};
+function showResults(){
+ let score=0; const review=[];
+ questions.forEach((q,i)=>{
+   const correct=q.opts[q.a], chosen=answers[i];
+   if(chosen===correct)score++;
+   review.push(`<div class="review-item"><strong>${i+1}. ${esc(q.q)}</strong><div class="small">Your answer: ${chosen?esc(chosen):'Not answered'}</div><div class="small">Correct answer: <b>${esc(correct)}</b></div><p>${esc(q.why)}</p></div>`);
+ });
+ document.getElementById('quiz').style.display='none';
+ document.querySelector('.controls').style.display='none';
+ document.querySelector('.topline').style.display='none';
+ document.querySelector('.progress-wrap').style.display='none';
+ document.getElementById('results').style.display='block';
+ document.getElementById('score').textContent=`${score} / ${questions.length} (${Math.round(score/questions.length*100)}%)`;
+ document.getElementById('comment').textContent=score>=26?'Excellent work. You have a very secure grasp of this chapter.':score>=22?'Strong result. Review the explanations for the questions you missed.':score>=17?'A sound start, but revisit the topics where you lost marks before attempting the quiz again.':'Use the answer explanations to identify gaps, then revise the chapter and try again.';
+ document.getElementById('review').innerHTML=review.join('');
+}
+function sendReport(){
+ const total=questions.length;
+ let score=0;
+ const topicTotals={}, topicCorrect={};
+ const lines=[];
+ questions.forEach((q,i)=>{
+   const topic=q.topic;
+   topicTotals[topic]=(topicTotals[topic]||0)+1;
+   const correct=q.opts[q.a], chosen=answers[i];
+   if(chosen===correct){score++;topicCorrect[topic]=(topicCorrect[topic]||0)+1;}
+   lines.push(`${i+1}. ${q.topic}\nYour answer: ${chosen||"Not answered"}\nCorrect answer: ${correct}\n${chosen===correct?"Result: Correct":"Result: Incorrect / unanswered"}\n`);
+ });
+ const pct=Math.round(score/total*100);
+ const topicLines=Object.keys(topicTotals).map(t=>`${t}: ${topicCorrect[t]||0}/${topicTotals[t]}`).join("\n");
+ const body=[
+   "Chapter 6: Automated and emerging technologies – Quiz Performance Report",
+   `Date: ${new Date().toLocaleString()}`,
+   `Score: ${score}/${total} (${pct}%)`,
+   "",
+   "TOPIC BREAKDOWN",
+   topicLines,
+   "",
+   "QUESTION-BY--QUESTION REPORT",
+   ...lines,
+   "Generated by the Chapter 6 IGCSE Computer Science quiz."
+ ].join("\n");
+ const subject=`IGCSE Computer Science Chapter 6 Quiz – ${score}/${total} (${pct}%)`;
+ const url="https://mail.google.com/mail/?view=cm&fs=1&to=carlosg%40sunwayeducation.info&su="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
+ window.open(url,"_blank","noopener");
+}
+function restart(){answers={};current=0;submitted=false;document.getElementById('results').style.display='none';document.getElementById('quiz').style.display='block';document.querySelector('.controls').style.display='flex';document.querySelector('.topline').style.display='flex';document.querySelector('.progress-wrap').style.display='block';render();window.scrollTo(0,0);}
+render();
+</script>
+</body></html>
